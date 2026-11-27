@@ -7,9 +7,15 @@ import {
   PlugsConnected,
   TreeStructure,
 } from "@phosphor-icons/react/dist/ssr";
+import { scaffoldBlockProps, scaffoldImageFieldProps } from "@scaffold-cms/preview";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
+import {
+  isRemoteImage,
+  StaticText,
+  type MarketingPreview,
+} from "@/features/marketing/marketing-text";
 import type { PageBlock } from "@/lib/cms/schema";
 
 type FeatureBlock = Extract<PageBlock, { __typename: "FeatureBlock" }>;
@@ -21,15 +27,17 @@ const icons: Record<string, ReactNode> = {
   api: <PlugsConnected aria-hidden="true" />,
 };
 
-function FeatureVisual({ block }: { block: FeatureBlock }) {
-  if (block.visual === "image" && block.imageSrc && block.imageAlt) {
+function FeatureVisual({ block, live }: { block: FeatureBlock; live: boolean }) {
+  if (block.visual === "image" && block.imageSrc && (block.imageAlt || live)) {
     return (
       <Image
         className="feature-image"
         src={block.imageSrc}
-        alt={block.imageAlt}
+        alt={block.imageAlt ?? ""}
         width={920}
         height={540}
+        unoptimized={isRemoteImage(block.imageSrc)}
+        {...scaffoldImageFieldProps("imageSrc", "imageAlt")}
       />
     );
   }
@@ -82,18 +90,34 @@ function FeatureVisual({ block }: { block: FeatureBlock }) {
   return null;
 }
 
-export function MarketingFeatureBlock({ block, index }: { block: FeatureBlock; index: number }) {
+export function MarketingFeatureBlock({
+  block,
+  index,
+  preview,
+}: {
+  block: FeatureBlock;
+  index: number;
+  preview?: MarketingPreview | undefined;
+}) {
+  const Text = preview?.Text ?? StaticText;
+  const shown = (fieldKey: string, value: string | null): value is string =>
+    Boolean(value) ||
+    (preview?.editing?.blockId === block.id && preview.editing.fieldKey === fieldKey);
+
   return (
-    <article className={`feature-row ${index % 2 ? "reverse" : ""}`}>
+    <article
+      className={`feature-row ${index % 2 ? "reverse" : ""}`}
+      {...scaffoldBlockProps(block.id)}
+    >
       <div className="feature-copy">
-        {block.eyebrow ? (
+        {shown("eyebrow", block.eyebrow) ? (
           <span className="eyebrow-pill">
             {icons[block.icon ?? ""] ?? <Cube aria-hidden="true" />}
-            {block.eyebrow}
+            <Text field="eyebrow" value={block.eyebrow} />
           </span>
         ) : null}
-        <h3>{block.title}</h3>
-        {block.body ? <p>{block.body}</p> : null}
+        <Text as="h3" field="title" value={block.title} />
+        {shown("body", block.body) ? <Text as="p" field="body" value={block.body} /> : null}
         {block.points.length ? (
           <ul>
             {block.points.map((point) => (
@@ -106,7 +130,7 @@ export function MarketingFeatureBlock({ block, index }: { block: FeatureBlock; i
         ) : null}
       </div>
       <div className="feature-visual">
-        <FeatureVisual block={block} />
+        <FeatureVisual block={block} live={Boolean(preview)} />
       </div>
     </article>
   );

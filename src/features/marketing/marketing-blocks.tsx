@@ -9,13 +9,23 @@ import {
   Stack,
   TreeStructure,
 } from "@phosphor-icons/react/dist/ssr";
-import { scaffoldBlockProps, scaffoldEditableFieldProps } from "@scaffold-cms/preview";
+import {
+  scaffoldBlockProps,
+  scaffoldImageFieldProps,
+  scaffoldLinkFieldProps,
+} from "@scaffold-cms/preview";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { MarketingFeatureBlock } from "@/features/marketing/feature-block";
-import type { CmsBootstrap, CmsPage, PageBlock } from "@/lib/cms/schema";
+import {
+  isRemoteImage,
+  StaticText,
+  type MarketingContext,
+  type MarketingPreview,
+} from "@/features/marketing/marketing-text";
+import type { PageBlock } from "@/lib/cms/schema";
 
 const stepIcons: Record<string, ReactNode> = {
   database: <DownloadSimple aria-hidden="true" />,
@@ -31,13 +41,13 @@ function paragraphs(value: string | null) {
     .filter(Boolean);
 }
 
-function replaceTokens(value: string, cms: CmsBootstrap) {
+function replaceTokens(value: string, context: MarketingContext) {
   return value
-    .replaceAll("{pageCount}", String(cms.pages.totalCount))
-    .replaceAll("{siteName}", cms.site.name);
+    .replaceAll("{pageCount}", String(context.pageCount))
+    .replaceAll("{siteName}", context.siteName);
 }
 
-function LivePageCard({ page }: { page: CmsPage }) {
+function LivePageCard({ page }: { page: MarketingContext["pages"][number] }) {
   return (
     <Link className="live-page-card" href={page.path}>
       <span>{page.templateName}</span>
@@ -50,35 +60,53 @@ function LivePageCard({ page }: { page: CmsPage }) {
 
 function MarketingBlock({
   block,
-  cms,
-  featureIndex,
+  context,
+  preview,
 }: {
   block: PageBlock;
-  cms: CmsBootstrap;
-  featureIndex: number;
+  context: MarketingContext;
+  preview?: MarketingPreview | undefined;
 }) {
+  const Text = preview?.Text ?? StaticText;
+  const blockProps = scaffoldBlockProps(block.id);
+  // A field that is being typed in on the page stays rendered while it is momentarily empty.
+  const shown = (fieldKey: string, value: string | null): value is string =>
+    Boolean(value) ||
+    (preview?.editing?.blockId === block.id && preview.editing.fieldKey === fieldKey);
+
   if (block.__typename === "HeroBlock") {
     return (
-      <section className="hero" id="top" {...scaffoldBlockProps(block.id)}>
+      <section className="hero" id="top" {...blockProps}>
         <div className="hero-copy">
-          {block.eyebrow ? (
+          {shown("eyebrow", block.eyebrow) ? (
             <span className="release-pill">
               <GitBranch weight="fill" aria-hidden="true" />
-              {block.eyebrow}
+              <Text field="eyebrow" value={block.eyebrow} />
             </span>
           ) : null}
-          <h1 {...scaffoldEditableFieldProps("headline")}>{block.headline}</h1>
-          {block.subheadline ? <p>{block.subheadline}</p> : null}
+          <Text as="h1" field="headline" value={block.headline} />
+          {shown("subheadline", block.subheadline) ? (
+            <Text as="p" field="subheadline" value={block.subheadline} />
+          ) : null}
           <div className="hero-actions">
-            {block.primaryLabel && block.primaryUrl ? (
-              <Link className="primary-button" href={block.primaryUrl}>
-                {block.primaryLabel} <ArrowRight weight="bold" aria-hidden="true" />
+            {shown("primaryLabel", block.primaryLabel) && block.primaryUrl ? (
+              <Link
+                className="primary-button"
+                href={block.primaryUrl}
+                {...scaffoldLinkFieldProps("primaryUrl")}
+              >
+                <Text field="primaryLabel" value={block.primaryLabel} />
+                <ArrowRight weight="bold" aria-hidden="true" />
               </Link>
             ) : null}
-            {block.secondaryLabel && block.secondaryUrl ? (
-              <Link className="quiet-button" href={block.secondaryUrl}>
+            {shown("secondaryLabel", block.secondaryLabel) && block.secondaryUrl ? (
+              <Link
+                className="quiet-button"
+                href={block.secondaryUrl}
+                {...scaffoldLinkFieldProps("secondaryUrl")}
+              >
                 <Graph aria-hidden="true" />
-                {block.secondaryLabel}
+                <Text field="secondaryLabel" value={block.secondaryLabel} />
               </Link>
             ) : null}
           </div>
@@ -93,21 +121,23 @@ function MarketingBlock({
             </div>
           ) : null}
         </div>
-        {block.imageSrc && block.imageAlt ? (
+        {block.imageSrc && (block.imageAlt || preview) ? (
           <div className="product-window">
             <div className="window-bar">
               <span />
               <span />
               <span />
-              <code>{block.imageLabel}</code>
+              <Text as="code" field="imageLabel" value={block.imageLabel ?? ""} />
             </div>
             <Image
               src={block.imageSrc}
-              alt={block.imageAlt}
+              alt={block.imageAlt ?? ""}
               width={920}
               height={540}
               sizes="(max-width: 768px) 100vw, 1080px"
               priority
+              unoptimized={isRemoteImage(block.imageSrc)}
+              {...scaffoldImageFieldProps("imageSrc", "imageAlt")}
             />
           </div>
         ) : null}
@@ -117,11 +147,15 @@ function MarketingBlock({
 
   if (block.__typename === "MetricsBlock") {
     return (
-      <section className="proof-strip" aria-label={block.accessibleLabel ?? undefined}>
+      <section
+        className="proof-strip"
+        aria-label={block.accessibleLabel ?? undefined}
+        {...blockProps}
+      >
         {block.metrics.map((item) => (
           <div key={`${item.value}-${item.label}`}>
-            <strong>{replaceTokens(item.value, cms)}</strong>
-            <span>{replaceTokens(item.label, cms)}</span>
+            <strong>{replaceTokens(item.value, context)}</strong>
+            <span>{replaceTokens(item.label, context)}</span>
           </div>
         ))}
       </section>
@@ -130,10 +164,10 @@ function MarketingBlock({
 
   if (block.__typename === "StepsBlock") {
     return (
-      <section className="section" id="how-it-works">
+      <section className="section" id="how-it-works" {...blockProps}>
         <div className="section-heading">
-          {block.eyebrow ? <span>{block.eyebrow}</span> : null}
-          <h2>{block.heading}</h2>
+          {shown("eyebrow", block.eyebrow) ? <Text field="eyebrow" value={block.eyebrow} /> : null}
+          <Text as="h2" field="heading" value={block.heading} />
           {paragraphs(block.introduction).map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -152,20 +186,18 @@ function MarketingBlock({
     );
   }
 
-  if (block.__typename === "FeatureBlock") {
-    return <MarketingFeatureBlock block={block} index={featureIndex} />;
-  }
-
   if (block.__typename === "PageListBlock") {
-    const pages = cms.pages.nodes.filter((page) => page.path !== "/").slice(0, block.maxItems);
+    const pages = context.pages.filter((page) => page.path !== "/").slice(0, block.maxItems);
 
     return (
-      <section className="live-section" id="live-content">
+      <section className="live-section" id="live-content" {...blockProps}>
         <div className="section live-inner">
           <div className="section-heading">
-            {block.eyebrow ? <span>{block.eyebrow}</span> : null}
-            <h2>{block.heading}</h2>
-            {block.body ? <p>{replaceTokens(block.body, cms)}</p> : null}
+            {shown("eyebrow", block.eyebrow) ? (
+              <Text field="eyebrow" value={block.eyebrow} />
+            ) : null}
+            <Text as="h2" field="heading" value={block.heading} />
+            {block.body ? <p>{replaceTokens(block.body, context)}</p> : null}
           </div>
           {pages.length ? (
             <div className="live-grid">
@@ -187,10 +219,10 @@ function MarketingBlock({
 
   if (block.__typename === "FaqBlock") {
     return (
-      <section className="section faq-section">
+      <section className="section faq-section" {...blockProps}>
         <div className="section-heading">
-          {block.eyebrow ? <span>{block.eyebrow}</span> : null}
-          <h2>{block.heading}</h2>
+          {shown("eyebrow", block.eyebrow) ? <Text field="eyebrow" value={block.eyebrow} /> : null}
+          <Text as="h2" field="heading" value={block.heading} />
         </div>
         <div className="faq-list">
           {block.questions.map((item) => (
@@ -209,19 +241,28 @@ function MarketingBlock({
 
   if (block.__typename === "CtaBlock") {
     return (
-      <section className="cta-wrap">
+      <section className="cta-wrap" {...blockProps}>
         <div className="final-cta">
-          <h2>{block.heading}</h2>
-          {block.body ? <p>{block.body}</p> : null}
+          <Text as="h2" field="heading" value={block.heading} />
+          {shown("body", block.body) ? <Text as="p" field="body" value={block.body} /> : null}
           <div>
-            {block.primaryLabel && block.primaryUrl ? (
-              <Link className="white-button" href={block.primaryUrl}>
-                {block.primaryLabel} <ArrowRight weight="bold" aria-hidden="true" />
+            {shown("primaryLabel", block.primaryLabel) && block.primaryUrl ? (
+              <Link
+                className="white-button"
+                href={block.primaryUrl}
+                {...scaffoldLinkFieldProps("primaryUrl")}
+              >
+                <Text field="primaryLabel" value={block.primaryLabel} />
+                <ArrowRight weight="bold" aria-hidden="true" />
               </Link>
             ) : null}
-            {block.secondaryLabel && block.secondaryUrl ? (
-              <Link className="glass-button" href={block.secondaryUrl}>
-                {block.secondaryLabel}
+            {shown("secondaryLabel", block.secondaryLabel) && block.secondaryUrl ? (
+              <Link
+                className="glass-button"
+                href={block.secondaryUrl}
+                {...scaffoldLinkFieldProps("secondaryUrl")}
+              >
+                <Text field="secondaryLabel" value={block.secondaryLabel} />
               </Link>
             ) : null}
           </div>
@@ -233,7 +274,15 @@ function MarketingBlock({
   return null;
 }
 
-export function MarketingBlocks({ blocks, cms }: { blocks: PageBlock[]; cms: CmsBootstrap }) {
+export function MarketingBlocks({
+  blocks,
+  context,
+  preview,
+}: {
+  blocks: PageBlock[];
+  context: MarketingContext;
+  preview?: MarketingPreview | undefined;
+}) {
   const rendered: ReactNode[] = [];
   let featureIndex = 0;
 
@@ -254,7 +303,12 @@ export function MarketingBlocks({ blocks, cms }: { blocks: PageBlock[]; cms: Cms
             featureIndex += 1;
 
             return (
-              <MarketingFeatureBlock block={feature} index={currentFeatureIndex} key={feature.id} />
+              <MarketingFeatureBlock
+                block={feature}
+                index={currentFeatureIndex}
+                key={feature.id}
+                preview={preview}
+              />
             );
           })}
         </section>,
@@ -263,7 +317,7 @@ export function MarketingBlocks({ blocks, cms }: { blocks: PageBlock[]; cms: Cms
     }
 
     rendered.push(
-      <MarketingBlock key={block.id} block={block} cms={cms} featureIndex={featureIndex} />,
+      <MarketingBlock key={block.id} block={block} context={context} preview={preview} />,
     );
   }
 
