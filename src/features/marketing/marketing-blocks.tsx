@@ -112,10 +112,10 @@ function MarketingBlock({
           </div>
           {block.highlights.length ? (
             <div className="hero-checks">
-              {block.highlights.map((highlight) => (
-                <span key={highlight}>
+              {block.highlights.map((highlight, index) => (
+                <span key={index}>
                   <CheckCircle weight="fill" aria-hidden="true" />
-                  {highlight}
+                  <Text as="bdi" field="highlights" item={{ index }} value={highlight} />
                 </span>
               ))}
             </div>
@@ -152,10 +152,21 @@ function MarketingBlock({
         aria-label={block.accessibleLabel ?? undefined}
         {...blockProps}
       >
-        {block.metrics.map((item) => (
-          <div key={`${item.value}-${item.label}`}>
-            <strong>{replaceTokens(item.value, context)}</strong>
-            <span>{replaceTokens(item.label, context)}</span>
+        {block.metrics.map((item, index) => (
+          <div key={index}>
+            <Text
+              as="strong"
+              display={replaceTokens(item.value, context)}
+              field="items"
+              item={{ index, part: 0, parts: 2 }}
+              value={item.value}
+            />
+            <Text
+              display={replaceTokens(item.label, context)}
+              field="items"
+              item={{ index, part: 1, parts: 2 }}
+              value={item.label}
+            />
           </div>
         ))}
       </section>
@@ -168,17 +179,23 @@ function MarketingBlock({
         <div className="section-heading">
           {shown("eyebrow", block.eyebrow) ? <Text field="eyebrow" value={block.eyebrow} /> : null}
           <Text as="h2" field="heading" value={block.heading} />
-          {paragraphs(block.introduction).map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {paragraphs(block.introduction).map((paragraph, index) => (
+            <Text
+              as="p"
+              field="introduction"
+              item={{ index, separator: "paragraph" }}
+              key={index}
+              value={paragraph}
+            />
           ))}
         </div>
         <div className="steps-grid">
           {block.steps.map((step, index) => (
-            <article key={`${step.title}-${index}`} className="step-card">
+            <article key={index} className="step-card">
               <i>{stepIcons[step.icon] ?? <Stack aria-hidden="true" />}</i>
               <code>{String(index + 1).padStart(2, "0")}</code>
-              <h3>{step.title}</h3>
-              <p>{step.body}</p>
+              <Text as="h3" field="items" item={{ index, part: 1, parts: 3 }} value={step.title} />
+              <Text as="p" field="items" item={{ index, part: 2, parts: 3 }} value={step.body} />
             </article>
           ))}
         </div>
@@ -197,7 +214,14 @@ function MarketingBlock({
               <Text field="eyebrow" value={block.eyebrow} />
             ) : null}
             <Text as="h2" field="heading" value={block.heading} />
-            {block.body ? <p>{replaceTokens(block.body, context)}</p> : null}
+            {shown("body", block.body) ? (
+              <Text
+                as="p"
+                display={replaceTokens(block.body, context)}
+                field="body"
+                value={block.body}
+              />
+            ) : null}
           </div>
           {pages.length ? (
             <div className="live-grid">
@@ -208,8 +232,12 @@ function MarketingBlock({
           ) : (
             <div className="cms-empty">
               <PlugsConnected aria-hidden="true" />
-              {block.emptyTitle ? <strong>{block.emptyTitle}</strong> : null}
-              {block.emptyBody ? <span>{block.emptyBody}</span> : null}
+              {shown("emptyTitle", block.emptyTitle) ? (
+                <Text as="strong" field="emptyTitle" value={block.emptyTitle} />
+              ) : null}
+              {shown("emptyBody", block.emptyBody) ? (
+                <Text field="emptyBody" value={block.emptyBody} />
+              ) : null}
             </div>
           )}
         </div>
@@ -225,13 +253,18 @@ function MarketingBlock({
           <Text as="h2" field="heading" value={block.heading} />
         </div>
         <div className="faq-list">
-          {block.questions.map((item) => (
-            <details key={item.question}>
+          {block.questions.map((item, index) => (
+            <details key={index}>
               <summary>
-                {item.question}
+                <Text
+                  as="bdi"
+                  field="items"
+                  item={{ index, part: 0, parts: 2 }}
+                  value={item.question}
+                />
                 <span>+</span>
               </summary>
-              <p>{item.answer}</p>
+              <Text as="p" field="items" item={{ index, part: 1, parts: 2 }} value={item.answer} />
             </details>
           ))}
         </div>

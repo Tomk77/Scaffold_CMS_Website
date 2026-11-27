@@ -15,6 +15,7 @@ import {
   isRemoteImage,
   StaticText,
   type MarketingPreview,
+  type MarketingTextComponent,
 } from "@/features/marketing/marketing-text";
 import type { PageBlock } from "@/lib/cms/schema";
 
@@ -27,7 +28,15 @@ const icons: Record<string, ReactNode> = {
   api: <PlugsConnected aria-hidden="true" />,
 };
 
-function FeatureVisual({ block, live }: { block: FeatureBlock; live: boolean }) {
+function FeatureVisual({
+  block,
+  live,
+  Text,
+}: {
+  block: FeatureBlock;
+  live: boolean;
+  Text: MarketingTextComponent;
+}) {
   if (block.visual === "image" && block.imageSrc && (block.imageAlt || live)) {
     return (
       <Image
@@ -45,12 +54,26 @@ function FeatureVisual({ block, live }: { block: FeatureBlock; live: boolean }) 
   if (block.visual === "redirects") {
     return (
       <div className="redirect-visual" aria-label={`${block.title} examples`}>
-        {block.redirects.map((redirect) => (
-          <div key={`${redirect.source}-${redirect.destination}`}>
-            <code>{redirect.source}</code>
+        {block.redirects.map((redirect, index) => (
+          <div key={index}>
+            <Text
+              as="code"
+              field="redirects"
+              item={{ index, part: 0, parts: 3 }}
+              value={redirect.source}
+            />
             <ArrowRight aria-hidden="true" />
-            <code>{redirect.destination}</code>
-            <span>{redirect.statusCode}</span>
+            <Text
+              as="code"
+              field="redirects"
+              item={{ index, part: 1, parts: 3 }}
+              value={redirect.destination}
+            />
+            <Text
+              field="redirects"
+              item={{ index, part: 2, parts: 3 }}
+              value={String(redirect.statusCode)}
+            />
           </div>
         ))}
       </div>
@@ -62,13 +85,21 @@ function FeatureVisual({ block, live }: { block: FeatureBlock; live: boolean }) 
       <div className="content-visual">
         <div className="content-visual-head">
           <Cube weight="fill" aria-hidden="true" />
-          <span>{block.recordTitle}</span>
-          {block.recordStatus ? <i>{block.recordStatus}</i> : null}
+          <Text field="recordTitle" value={block.recordTitle ?? ""} />
+          {block.recordStatus ? (
+            <Text as="i" field="recordStatus" value={block.recordStatus} />
+          ) : null}
         </div>
-        {block.recordFields.map((field) => (
-          <label key={field.label}>
-            {field.label} <span>{field.value}</span>
-          </label>
+        {block.recordFields.map((field, index) => (
+          <div className="record-field" key={index}>
+            <Text
+              as="bdi"
+              field="recordFields"
+              item={{ index, part: 0, parts: 2 }}
+              value={field.label}
+            />
+            <Text field="recordFields" item={{ index, part: 1, parts: 2 }} value={field.value} />
+          </div>
         ))}
       </div>
     );
@@ -78,10 +109,11 @@ function FeatureVisual({ block, live }: { block: FeatureBlock; live: boolean }) 
     return (
       <div className="code-visual">
         <div>
-          <Code aria-hidden="true" /> {block.codeLanguage}
+          <Code aria-hidden="true" />
+          <Text as="bdi" field="codeLanguage" value={block.codeLanguage ?? ""} />
         </div>
         <pre>
-          <code>{block.code}</code>
+          <Text as="code" field="code" mode="multiline" value={block.code} />
         </pre>
       </div>
     );
@@ -120,17 +152,17 @@ export function MarketingFeatureBlock({
         {shown("body", block.body) ? <Text as="p" field="body" value={block.body} /> : null}
         {block.points.length ? (
           <ul>
-            {block.points.map((point) => (
-              <li key={point}>
+            {block.points.map((point, index) => (
+              <li key={index}>
                 <CheckCircle weight="fill" aria-hidden="true" />
-                {point}
+                <Text as="bdi" field="points" item={{ index }} value={point} />
               </li>
             ))}
           </ul>
         ) : null}
       </div>
       <div className="feature-visual">
-        <FeatureVisual block={block} live={Boolean(preview)} />
+        <FeatureVisual block={block} live={Boolean(preview)} Text={Text} />
       </div>
     </article>
   );

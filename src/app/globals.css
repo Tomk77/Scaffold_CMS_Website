@@ -633,7 +633,8 @@ pre {
   font-size: 10px;
   font-style: normal;
 }
-.content-visual label {
+.content-visual label,
+.content-visual .record-field {
   display: grid;
   gap: 7px;
   color: var(--ink-3);
@@ -642,7 +643,8 @@ pre {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.content-visual label span {
+.content-visual label span,
+.content-visual .record-field span {
   padding: 13px 14px;
   border: 1px solid var(--border);
   border-radius: 9px;

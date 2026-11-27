@@ -50,8 +50,9 @@ the editor's browser. `preview-blocks.ts` shapes editor blocks like the publishe
 keep it in step with the CMS resolvers.
 
 Marketing blocks annotate what an editor can change on the page: `scaffoldBlockProps` for blocks,
-the `Text` component for plain text, `scaffoldLinkFieldProps` for links, and
-`scaffoldImageFieldProps` for images. The annotations are inert data attributes for visitors. Images
+the `Text` component for plain text, list items, and `|` columns, `scaffoldLinkFieldProps` for
+links, and `scaffoldImageFieldProps` for images. Every visible homepage field is annotated. Lists are
+keyed by index so an item keeps focus while it is edited. The annotations are inert data attributes for visitors. Images
 with an absolute URL, such as CMS uploads, bypass the Next.js image optimizer.
 
 `NEXT_PUBLIC_SCAFFOLD_CMS_ORIGIN` must be the exact origin of the CMS that embeds the site.
