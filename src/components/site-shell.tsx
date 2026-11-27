@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ScaffoldPreviewBridge } from "@/features/scaffold-preview/scaffold-preview-bridge";
 import type { CmsBootstrap } from "@/lib/cms/schema";
 
 export function SiteShell({ children, cms }: { children: ReactNode; cms: CmsBootstrap | null }) {
@@ -13,6 +14,7 @@ export function SiteShell({ children, cms }: { children: ReactNode; cms: CmsBoot
       <SiteHeader items={header?.items} />
       <main>{children}</main>
       <SiteFooter items={footer?.items} />
+      {cms ? <ScaffoldPreviewBridge siteKey={cms.site.key} /> : null}
     </>
   );
 }

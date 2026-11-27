@@ -74,6 +74,9 @@ describe("MarketingHome", () => {
     const html = renderToStaticMarkup(<MarketingHome cms={cms} />);
 
     expect(html).toContain("A CMS for real websites.");
+    expect(html).toContain('data-scaffold-block-id="hero"');
+    expect(html).toContain('data-scaffold-field-key="headline"');
+    expect(html).toContain('data-scaffold-inline="single"');
     expect(html).toContain("First paragraph.");
     expect(html).toContain("Model pages");
     expect(html).toContain("Build your website.");

@@ -9,6 +9,7 @@ import {
   Stack,
   TreeStructure,
 } from "@phosphor-icons/react/dist/ssr";
+import { scaffoldBlockProps, scaffoldEditableFieldProps } from "@scaffold-cms/preview";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -58,7 +59,7 @@ function MarketingBlock({
 }) {
   if (block.__typename === "HeroBlock") {
     return (
-      <section className="hero" id="top">
+      <section className="hero" id="top" {...scaffoldBlockProps(block.id)}>
         <div className="hero-copy">
           {block.eyebrow ? (
             <span className="release-pill">
@@ -66,7 +67,7 @@ function MarketingBlock({
               {block.eyebrow}
             </span>
           ) : null}
-          <h1>{block.headline}</h1>
+          <h1 {...scaffoldEditableFieldProps("headline")}>{block.headline}</h1>
           {block.subheadline ? <p>{block.subheadline}</p> : null}
           <div className="hero-actions">
             {block.primaryLabel && block.primaryUrl ? (
