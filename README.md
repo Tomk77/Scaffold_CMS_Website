@@ -56,6 +56,9 @@ keyed by index so an item keeps focus while it is edited. The annotations are in
 with an absolute URL, such as CMS uploads, bypass the Next.js image optimizer.
 
 `NEXT_PUBLIC_SCAFFOLD_CMS_ORIGIN` must be the exact origin of the CMS that embeds the site.
+The website and CMS install the same packed bridge from `vendor/scaffold-cms-preview-0.1.0.tgz`,
+built from preview-package commit `aa7d5b5`. Update both copies and lockfiles together when changing
+the preview protocol.
 
 ## Quality commands
 

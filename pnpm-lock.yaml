@@ -12,8 +12,8 @@ importers:
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       '@scaffold-cms/preview':
-        specifier: file:../Scaffold_CMS_Preview
-        version: file:../Scaffold_CMS_Preview(react@19.2.4)
+        specifier: file:vendor/scaffold-cms-preview-0.1.0.tgz
+        version: file:vendor/scaffold-cms-preview-0.1.0.tgz(react@19.2.4)
       next:
         specifier: 16.2.11
         version: 16.2.11(@babel/core@7.29.7)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -646,8 +646,9 @@ packages:
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
-  '@scaffold-cms/preview@file:../Scaffold_CMS_Preview':
-    resolution: {directory: ../Scaffold_CMS_Preview, type: directory}
+  '@scaffold-cms/preview@file:vendor/scaffold-cms-preview-0.1.0.tgz':
+    resolution: {integrity: sha512-G04H5eEadIqoln8eXMDf4C8AcCQ3YfCMdb2fWSZgSDm3vhyLbdiirVttCvO+61aprluhtkFkV+qto8/kjNb2MQ==, tarball: file:vendor/scaffold-cms-preview-0.1.0.tgz}
+    version: 0.1.0
     engines: {node: '>=22.12.0'}
     peerDependencies:
       react: '>=18'
@@ -3158,7 +3159,7 @@ snapshots:
 
   '@rtsao/scc@1.1.0': {}
 
-  '@scaffold-cms/preview@file:../Scaffold_CMS_Preview(react@19.2.4)':
+  '@scaffold-cms/preview@file:vendor/scaffold-cms-preview-0.1.0.tgz(react@19.2.4)':
     dependencies:
       react: 19.2.4
 
